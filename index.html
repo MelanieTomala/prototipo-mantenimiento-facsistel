@@ -1,0 +1,380 @@
+﻿<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FACSISTEL – Prototipo de Mantenimiento</title>
+  <style>
+    :root{
+      --bg:#f5f7fb; --ink:#1f2937; --muted:#6b7280; --line:#dbe3ee; --card:#ffffff;
+      --brand:#1e5aa8; --brand2:#0f766e; --ok:#1f9d63; --warn:#d97706; --bad:#dc2626; --info:#2563eb;
+      --chip:#eef4ff;
+    }
+    *{box-sizing:border-box} body{margin:0;font-family:Inter,Segoe UI,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+    .app{display:grid;grid-template-columns:280px 1fr;min-height:100vh}
+    .side{background:#0f2746;color:#eaf2ff;padding:24px 18px;position:sticky;top:0;height:100vh}
+    .brand{font-weight:800;font-size:20px;line-height:1.2;margin-bottom:6px}
+    .sub{font-size:12px;color:#b9cbe3;margin-bottom:22px}
+    .nav button{width:100%;text-align:left;border:1px solid transparent;background:transparent;color:#dbeafe;padding:12px 12px;border-radius:10px;margin-bottom:8px;cursor:pointer;font-size:14px}
+    .nav button:hover{background:rgba(255,255,255,.08)}
+    .nav button.active{background:#173a66;border-color:#2a5a96;color:#fff;font-weight:700}
+    .nav small{display:block;color:#9fb6d6;font-weight:500;margin-top:2px}
+    .main{padding:28px}
+    .top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;margin-bottom:20px}
+    h1{margin:0;font-size:26px;color:#143a66} .lead{margin:6px 0 0;color:var(--muted);max-width:900px}
+    .pill{background:#e8f1ff;color:#1e5aa8;padding:8px 12px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+    .screen{display:none} .screen.active{display:block}
+    .grid{display:grid;gap:16px} .g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)} .g2{grid-template-columns:repeat(2,1fr)}
+    .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;box-shadow:0 1px 2px rgba(0,0,0,.03)}
+    .card h2{margin:0 0 6px 0;font-size:18px;color:#163b67} .card h3{margin:0 0 10px 0;font-size:15px;color:#163b67}
+    .muted{color:var(--muted);font-size:13px}
+    .kpi .label{font-size:12px;color:var(--muted)} .kpi .value{font-size:28px;font-weight:800;margin-top:6px;color:#143a66}
+    .kpi .note{font-size:12px;margin-top:4px;color:#64748b}
+    .row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .btn{border:1px solid var(--line);background:#fff;padding:9px 12px;border-radius:9px;cursor:pointer;font-weight:600;color:#27476d}
+    .btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+    .btn.ghost{background:#f8fbff}
+    input,select,textarea{width:100%;padding:10px 12px;border:1px solid #cfd9e6;border-radius:9px;font:inherit;background:#fff}
+    label{display:block;font-size:12px;font-weight:700;color:#475569;margin-bottom:6px}
+    table{width:100%;border-collapse:collapse;font-size:13px}
+    th,td{padding:10px 8px;border-bottom:1px solid #e6edf5;text-align:left;vertical-align:top}
+    th{font-size:12px;color:#475569;background:#f8fbff;position:sticky;top:0}
+    .badge{display:inline-block;padding:4px 9px;border-radius:999px;font-size:11px;font-weight:800}
+    .b-ok{background:#eaf8f1;color:#167a4d} .b-warn{background:#fff6e5;color:#b86a00} .b-bad{background:#fdebec;color:#c03535} .b-info{background:#eaf2ff;color:#1f5fbf} .b-gray{background:#f1f5f9;color:#475569}
+    .labs{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    .lab{border:1px solid var(--line);border-radius:12px;padding:14px;background:#fbfdff}
+    .lab h4{margin:0 0 10px 0;color:#173f6b}
+    .assets{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .asset{border:1px solid #dbe5f2;border-radius:10px;padding:10px;background:#fff;cursor:pointer}
+    .asset:hover{border-color:#9dc0f3;background:#f7fbff}
+    .asset .code{font-size:11px;font-weight:800;color:#24476f} .asset .meta{font-size:11px;color:#64748b;margin-top:2px}
+    .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:6px;vertical-align:middle}
+    .d-ok{background:var(--ok)} .d-warn{background:var(--warn)} .d-bad{background:var(--bad)} .d-info{background:var(--info)}
+    .split{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+    .timeline{list-style:none;padding:0;margin:0}
+    .timeline li{padding:10px 0 10px 14px;border-left:3px solid #d7e5f8;margin-left:6px;position:relative}
+    .timeline li:before{content:'';width:10px;height:10px;background:#3b82f6;border-radius:50%;position:absolute;left:-7px;top:14px}
+    .timeline .t{font-size:12px;color:#64748b} .timeline .e{font-weight:700;color:#173f6b}
+    .help{background:#f3f8ff;border:1px solid #d7e8ff;border-radius:10px;padding:12px;font-size:13px;color:#35557a}
+    .footer-note{margin-top:16px;font-size:12px;color:#6b7280}
+    .form-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    .full{grid-column:1/-1}
+    .score{font-weight:800;color:#0f766e}
+    @media (max-width:1000px){.app{grid-template-columns:1fr}.side{position:relative;height:auto}.g4,.g3,.g2,.labs,.split,.form-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <div class="brand">FACSISTEL</div>
+    <div class="sub">Prototipo navegable · Plataforma de mantenimiento con trazabilidad y priorización (Labs 101–103)</div>
+    <div class="nav" id="nav">
+      <button class="active" data-screen="p1">P1. Mapa de puestos y activos<small>Alta y ubicación (RF-01/02/03)</small></button>
+      <button data-screen="p2">P2. Incidencia<small>Reporte y confirmación (RF-04/05)</small></button>
+      <button data-screen="p3">P3. Cola priorizada<small>Suma ponderada AHP (RF-11/12)</small></button>
+      <button data-screen="p4">P4. OT e intervención<small>Ejecución y verificación (RF-06/07/08)</small></button>
+      <button data-screen="p5">P5. Auditoría<small>Historial forward/backward (RF-09)</small></button>
+    </div>
+    <div style="margin-top:22px;font-size:12px;color:#b9cbe3;line-height:1.5">
+      <strong>Actores:</strong> Admin, Técnico, Auditor.<br/>
+      <strong>Alcance:</strong> prototipo funcional de demostración (datos de ejemplo).
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="top">
+      <div>
+        <h1 id="title">P1. Mapa de puestos y activos</h1>
+        <p class="lead" id="subtitle">El administrador ubica el activo por laboratorio/puesto y consulta su estado y código de inventario. <strong>Cambia vs AS-IS:</strong> deja de depender de hojas sueltas y la ubicación queda vinculada al activo.</p>
+      </div>
+      <div class="pill">UPSE · FACSISTEL · Labs 101–103</div>
+    </div>
+
+    <!-- P1 -->
+    <section class="screen active" id="p1">
+      <div class="grid g4">
+        <div class="card kpi"><div class="label">Activos registrados</div><div class="value">54</div><div class="note">Labs 101–103 (PC, teclado, mouse)</div></div>
+        <div class="card kpi"><div class="label">Operativos</div><div class="value" style="color:var(--ok)">46</div><div class="note">Sin incidencia abierta</div></div>
+        <div class="card kpi"><div class="label">Con incidencia</div><div class="value" style="color:var(--warn)">6</div><div class="note">Pendiente de atención</div></div>
+        <div class="card kpi"><div class="label">Fuera de servicio</div><div class="value" style="color:var(--bad)">2</div><div class="note">OT en curso / cierre pendiente</div></div>
+      </div>
+      <div class="split" style="margin-top:16px">
+        <div class="card">
+          <div class="row" style="justify-content:space-between;margin-bottom:12px">
+            <h2 style="margin:0">Mapa por laboratorio y puesto</h2>
+            <div class="row"><input id="searchAsset" style="width:260px" placeholder="Buscar por código (ej. LAB101-P02-PC)" oninput="filterAssets()" /></div>
+          </div>
+          <div class="labs" id="labs">
+            <div class="lab"><h4>Laboratorio 101</h4><div class="assets">
+              <div class="asset" onclick="selectAsset('FACS-LAB101-P01-PC','PC Dell OptiPlex','Lab 101 / Puesto 01','Operativo')"><div class="code"><span class="dot d-ok"></span>LAB101-P01-PC</div><div class="meta">PC · Operativo</div></div>
+              <div class="asset" onclick="selectAsset('FACS-LAB101-P01-TEC','Teclado Logitech','Lab 101 / Puesto 01','Operativo')"><div class="code"><span class="dot d-ok"></span>LAB101-P01-TEC</div><div class="meta">Teclado · Operativo</div></div>
+              <div class="asset" onclick="selectAsset('FACS-LAB101-P02-PC','PC Dell OptiPlex','Lab 101 / Puesto 02','Con incidencia')"><div class="code"><span class="dot d-warn"></span>LAB101-P02-PC</div><div class="meta">PC · Con incidencia</div></div>
+              <div class="asset" onclick="selectAsset('FACS-LAB101-P03-MOU','Mouse Genius','Lab 101 / Puesto 03','Fuera de servicio')"><div class="code"><span class="dot d-bad"></span>LAB101-P03-MOU</div><div class="meta">Mouse · Fuera de servicio</div></div>
+            </div></div>
+            <div class="lab"><h4>Laboratorio 102</h4><div class="assets">
+              <div class="asset" onclick="selectAsset('FACS-LAB102-P01-PC','PC HP ProDesk','Lab 102 / Puesto 01','Operativo')"><div class="code"><span class="dot d-ok"></span>LAB102-P01-PC</div><div class="meta">PC · Operativo</div></div>
+              <div class="asset" onclick="selectAsset('FACS-LAB102-P02-TEC','Teclado HP','Lab 102 / Puesto 02','Con incidencia')"><div class="code"><span class="dot d-warn"></span>LAB102-P02-TEC</div><div class="meta">Teclado · Con incidencia</div></div>
+              <div class="asset" onclick="selectAsset('FACS-LAB102-P04-PC','PC HP ProDesk','Lab 102 / Puesto 04','Operativo')"><div class="code"><span class="dot d-ok"></span>LAB102-P04-PC</div><div class="meta">PC · Operativo</div></div>
+              <div class="asset" onclick="selectAsset('FACS-LAB102-P05-MOU','Mouse Logitech','Lab 102 / Puesto 05','Operativo')"><div class="code"><span class="dot d-ok"></span>LAB102-P05-MOU</div><div class="meta">Mouse · Operativo</div></div>
+            </div></div>
+            <div class="lab"><h4>Laboratorio 103</h4><div class="assets">
+              <div class="asset" onclick="selectAsset('FACS-LAB103-P01-PC','PC Lenovo ThinkCentre','Lab 103 / Puesto 01','Operativo')"><div class="code"><span class="dot d-ok"></span>LAB103-P01-PC</div><div class="meta">PC · Operativo</div></div>
+              <div class="asset" onclick="selectAsset('FACS-LAB103-P02-PC','PC Lenovo ThinkCentre','Lab 103 / Puesto 02','Con incidencia')"><div class="code"><span class="dot d-warn"></span>LAB103-P02-PC</div><div class="meta">PC · Con incidencia</div></div>
+              <div class="asset" onclick="selectAsset('FACS-LAB103-P03-TEC','Teclado Lenovo','Lab 103 / Puesto 03','Operativo')"><div class="code"><span class="dot d-ok"></span>LAB103-P03-TEC</div><div class="meta">Teclado · Operativo</div></div>
+              <div class="asset" onclick="selectAsset('FACS-LAB103-P06-MOU','Mouse Lenovo','Lab 103 / Puesto 06','Fuera de servicio')"><div class="code"><span class="dot d-bad"></span>LAB103-P06-MOU</div><div class="meta">Mouse · Fuera de servicio</div></div>
+            </div></div>
+          </div>
+          <div class="footer-note">Clic en un activo para ver su ficha. La ubicación se actualiza por traslado registrado (trazabilidad).</div>
+        </div>
+        <div class="card">
+          <h3>Ficha del activo</h3>
+          <div id="assetDetail">
+            <p class="muted">Seleccioná un activo en el mapa.</p>
+          </div>
+          <hr style="border:none;border-top:1px solid #e8eef6;margin:14px 0"/>
+          <div class="help"><strong>Quién la usa:</strong> administrador. <br/><strong>Tarea:</strong> localizar activo por código/puesto y ver estado. <br/><strong>Qué cambia vs AS-IS:</strong> ubicación y estado quedan registrados en sistema (no en hojas sueltas).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- P2 -->
+    <section class="screen" id="p2">
+      <div class="split">
+        <div class="card">
+          <h2>Reportar incidencia</h2>
+          <p class="muted">Registro de falla detectada (fecha, hora, síntoma, usuario). Queda asociada al activo y al puesto.</p>
+          <div class="form-grid" style="margin-top:12px">
+            <div><label>Activo (código)</label><input id="incAsset" value="FACS-LAB101-P02-PC" /></div>
+            <div><label>Ubicación</label><input id="incLoc" value="Lab 101 / Puesto 02" /></div>
+            <div><label>Tipo de síntoma</label><select id="incSym"><option>No enciende</option><option>Lentitud / bloqueo</option><option>Sin red</option><option>Periférico no responde</option><option>Otro</option></select></div>
+            <div><label>Fecha y hora</label><input id="incDate" value="2026-12-09 09:30" /></div>
+            <div class="full"><label>Descripción breve</label><textarea id="incDesc" rows="3">El equipo no enciende; se verificó cableado y no responde.</textarea></div>
+            <div><label>Reportado por</label><input id="incUser" value="Docente de guardia (Lab 101)" /></div>
+            <div><label>Estado inicial</label><select id="incState"><option>Abierta (pendiente de confirmación)</option><option>Confirmada</option></select></div>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn primary" onclick="saveIncidence()">Registrar incidencia</button>
+            <span id="incMsg" class="muted"></span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Incidencias recientes (confirmación técnica)</h3>
+          <table id="incTable">
+            <thead><tr><th>ID</th><th>Activo</th><th>Síntoma</th><th>Estado</th><th>Acción</th></tr></thead>
+            <tbody>
+              <tr><td>INC-021</td><td>LAB101-P02-PC</td><td>No enciende</td><td><span class="badge b-warn">Pendiente</span></td><td><button class="btn" onclick="confirmInc(this)">Confirmar</button></td></tr>
+              <tr><td>INC-020</td><td>LAB102-P02-TEC</td><td>Tecla no responde</td><td><span class="badge b-warn">Pendiente</span></td><td><button class="btn" onclick="confirmInc(this)">Confirmar</button></td></tr>
+              <tr><td>INC-019</td><td>LAB103-P02-PC</td><td>Sin red</td><td><span class="badge b-ok">Confirmada</span></td><td><span class="muted">—</span></td></tr>
+            </tbody>
+          </table>
+          <div class="help" style="margin-top:14px"><strong>Quién la usa:</strong> técnico (con reporte del docente/admin). <br/><strong>Tarea:</strong> reportar y confirmar/desestimar la falla. <br/><strong>Qué cambia vs AS-IS:</strong> la incidencia queda vinculada al activo con fecha/hora y estado (trazable), no en mensajes dispersos.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- P3 -->
+    <section class="screen" id="p3">
+      <div class="card">
+        <div class="row" style="justify-content:space-between">
+          <div>
+            <h2>Cola priorizada de atención (AHP + suma ponderada)</h2>
+            <p class="muted">Criterios: C (criticidad), I (impacto académico), E (estado), Sg (seguridad). Pesos AHP (ejemplo): C=0.40, I=0.30, E=0.20, Sg=0.10. Puntaje: S(i)=Σ w<sub>j</sub>·x<sub>ij</sub>.</p>
+          </div>
+          <button class="btn ghost" onclick="recalc()">Recalcular orden</button>
+        </div>
+        <div style="overflow:auto;margin-top:10px">
+          <table id="prioTable">
+            <thead><tr><th>Prioridad</th><th>Activo</th><th>Incidencia</th><th>C (0.40)</th><th>I (0.30)</th><th>E (0.20)</th><th>Sg (0.10)</th><th>S(i)</th><th>Estado OT</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>LAB101-P02-PC</td><td>INC-021 · No enciende</td><td>5</td><td>5</td><td>4</td><td>2</td><td class="score">4.50</td><td><span class="badge b-info">Lista para OT</span></td></tr>
+              <tr><td>2</td><td>LAB103-P02-PC</td><td>INC-019 · Sin red</td><td>4</td><td>4</td><td>3</td><td>2</td><td class="score">3.60</td><td><span class="badge b-warn">En evaluación</span></td></tr>
+              <tr><td>3</td><td>LAB102-P02-TEC</td><td>INC-020 · Tecla no responde</td><td>2</td><td>3</td><td>3</td><td>1</td><td class="score">2.40</td><td><span class="badge b-info">Lista para OT</span></td></tr>
+              <tr><td>4</td><td>LAB103-P06-MOU</td><td>INC-018 · Click intermitente</td><td>1</td><td>2</td><td>2</td><td>1</td><td class="score">1.50</td><td><span class="badge b-gray">En cola</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="help" style="margin-top:14px"><strong>Quién la usa:</strong> técnico/administrador. <br/><strong>Tarea:</strong> decidir qué atender primero según S(i) y criterios trazables. <br/><strong>Qué cambia vs AS-IS:</strong> la prioridad se calcula con regla explícita (AHP + suma ponderada) y no por criterio informal.</div>
+      </div>
+    </section>
+
+    <!-- P4 -->
+    <section class="screen" id="p4">
+      <div class="split">
+        <div class="card">
+          <h2>Orden de trabajo OT-088 (INC-021)</h2>
+          <p class="muted">Activo: <strong>FACS-LAB101-P02-PC</strong> · Lab 101 / Puesto 02 · Prioridad 1 (S(i)=4.50)</p>
+          <div class="grid g2" style="margin-top:10px">
+            <div><label>Responsable</label><input value="Técnico de soporte FACSISTEL" /></div>
+            <div><label>Tipo de intervención</label><select><option>Correctiva</option><option>Preventiva</option></select></div>
+            <div><label>Diagnóstico</label><input value="Falla de fuente de poder" /></div>
+            <div><label>Repuesto / acción</label><input value="Reemplazo de fuente 500W" /></div>
+            <div class="full"><label>Notas de intervención</label><textarea rows="3">Se reemplazó la fuente de poder. Se probó arranque y POST correcto.</textarea></div>
+          </div>
+          <div class="row" style="margin-top:14px">
+            <button class="btn primary" onclick="markDone()">Registrar verificación y cerrar OT</button>
+            <span id="otMsg" class="muted"></span>
+          </div>
+        </div>
+        <div class="card">
+          <h3>Estado y verificación funcional</h3>
+          <table>
+            <tr><th>Campo</th><th>Valor</th></tr>
+            <tr><td>Estado OT</td><td id="otState"><span class="badge b-warn">En ejecución</span></td></tr>
+            <tr><td>Incidencia</td><td>Confirmada</td></tr>
+            <tr><td>Verificación funcional</td><td id="otVerif"><span class="badge b-gray">Pendiente</span></td></tr>
+            <tr><td>Fecha cierre</td><td id="otClose">—</td></tr>
+            <tr><td>Historial</td><td>Vinculado a activo e incidencia (RF-09)</td></tr>
+          </table>
+          <div class="help" style="margin-top:14px"><strong>Quién la usa:</strong> técnico. <br/><strong>Tarea:</strong> registrar intervención y verificación antes del cierre. <br/><strong>Qué cambia vs AS-IS:</strong> el cierre exige verificación y queda evidencia (quién/cuándo/qué) asociada al activo.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- P5 -->
+    <section class="screen" id="p5">
+      <div class="split">
+        <div class="card">
+          <h2>Consulta de auditoría (trazabilidad)</h2>
+          <p class="muted">Búsqueda por activo para reconstruir la cadena: <strong>activo → incidencia → OT → intervención → verificación/cierre</strong>.</p>
+          <div class="row" style="margin-bottom:12px">
+            <input id="auditCode" style="max-width:340px" value="FACS-LAB101-P02-PC" />
+            <button class="btn primary" onclick="renderAudit()">Consultar historial</button>
+            <button class="btn" onclick="renderAudit('FACS-LAB103-P06-MOU')">Ver otro activo</button>
+          </div>
+          <div id="auditResult"></div>
+        </div>
+        <div class="card">
+          <h3>Resumen de control</h3>
+          <table>
+            <tr><th>Indicador</th><th>Valor</th></tr>
+            <tr><td>Eventos registrados (ejemplo)</td><td>128</td></tr>
+            <tr><td>Activos con historial completo</td><td>54/54</td></tr>
+            <tr><td>OT cerradas con verificación</td><td>31</td></tr>
+            <tr><td>Tiempo medio de reconstrucción</td><td>&lt; 1 min (consulta)</td></tr>
+          </table>
+          <div class="help" style="margin-top:14px"><strong>Quién la usa:</strong> administrador/auditor. <br/><strong>Tarea:</strong> reconstruir historial (forward/backward) ante observación. <br/><strong>Qué cambia vs AS-IS:</strong> la evidencia sale del sistema (trazable) en lugar de reconstruirse manualmente.</div>
+        </div>
+      </div>
+      <div class="footer-note">Prototipo navegable de demostración para la propuesta de titulación (FACSISTEL-UPSE). Datos ficticios coherentes con el alcance (Labs 101–103).</div>
+    </section>
+
+  </main>
+</div>
+
+<script>
+  const screens = {
+    p1: {title:'P1. Mapa de puestos y activos', sub:'El administrador ubica el activo por laboratorio/puesto y consulta su estado y código de inventario. <strong>Cambia vs AS-IS:</strong> deja de depender de hojas sueltas y la ubicación queda vinculada al activo.'},
+    p2: {title:'P2. Incidencia', sub:'El técnico registra y confirma la falla sobre un activo identificado. <strong>Cambia vs AS-IS:</strong> la incidencia queda asociada al activo con fecha/hora y estado trazable.'},
+    p3: {title:'P3. Cola priorizada', sub:'El técnico/administrador atiende según el puntaje S(i) calculado por suma ponderada con pesos AHP. <strong>Cambia vs AS-IS:</strong> la priorización es explícita y reproducible, no informal.'},
+    p4: {title:'P4. OT e intervención / verificación', sub:'El técnico registra diagnóstico, intervención y verificación funcional antes del cierre. <strong>Cambia vs AS-IS:</strong> el cierre exige evidencia y queda vinculado al activo.'},
+    p5: {title:'P5. Auditoría / trazabilidad', sub:'El administrador/auditor reconstruye la cadena completa del activo. <strong>Cambia vs AS-IS:</strong> la trazabilidad se consulta en el sistema, no se reconstruye a mano.'}
+  };
+
+  document.querySelectorAll('#nav button').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      document.querySelectorAll('#nav button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const id = btn.dataset.screen;
+      document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      document.getElementById('title').textContent = screens[id].title;
+      document.getElementById('subtitle').innerHTML = screens[id].sub;
+      window.scrollTo({top:0,behavior:'smooth'});
+    });
+  });
+
+  function selectAsset(code, name, loc, state){
+    const color = state==='Operativo'?'b-ok':(state==='Con incidencia'?'b-warn':'b-bad');
+    document.getElementById('assetDetail').innerHTML = `
+      <table>
+        <tr><th>Código</th><td><strong>${code}</strong></td></tr>
+        <tr><th>Activo</th><td>${name}</td></tr>
+        <tr><th>Ubicación</th><td>${loc}</td></tr>
+        <tr><th>Estado</th><td><span class="badge ${color}">${state}</span></td></tr>
+        <tr><th>Último evento</th><td>${state==='Operativo'?'Verificación OK (2026-11-20)':'Incidencia registrada (2026-12-09)'}</td></tr>
+      </table>
+      <div class="row" style="margin-top:12px">
+        <button class="btn" onclick="go('p2','${code}','${loc}')">Reportar incidencia</button>
+        <button class="btn ghost" onclick="goAudit('${code}')">Ver historial</button>
+      </div>`;
+  }
+  function go(screen, code, loc){
+    document.querySelector(`[data-screen="${screen}"]`).click();
+    if(code) document.getElementById('incAsset').value = code;
+    if(loc) document.getElementById('incLoc').value = loc;
+  }
+  function goAudit(code){
+    document.querySelector('[data-screen="p5"]').click();
+    document.getElementById('auditCode').value = code;
+    renderAudit(code);
+  }
+  function filterAssets(){
+    const q = document.getElementById('searchAsset').value.toLowerCase();
+    document.querySelectorAll('.asset').forEach(a=>{
+      a.style.display = a.innerText.toLowerCase().includes(q)?'block':'none';
+    });
+  }
+  function saveIncidence(){
+    const asset = document.getElementById('incAsset').value;
+    const sym = document.getElementById('incSym').value;
+    const tbody = document.querySelector('#incTable tbody');
+    const id = 'INC-0' + (22 + tbody.rows.length);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${id}</td><td>${asset.replace('FACS-','')}</td><td>${sym}</td><td><span class="badge b-warn">Pendiente</span></td><td><button class="btn" onclick="confirmInc(this)">Confirmar</button></td>`;
+    tbody.prepend(tr);
+    document.getElementById('incMsg').textContent = 'Incidencia registrada y vinculada al activo.';
+  }
+  function confirmInc(btn){
+    const row = btn.closest('tr');
+    row.cells[3].innerHTML = '<span class="badge b-ok">Confirmada</span>';
+    row.cells[4].innerHTML = '<span class="muted">—</span>';
+  }
+  function recalc(){
+    const tbody = document.querySelector('#prioTable tbody');
+    const rows = Array.from(tbody.rows).map(r=>({
+      activo:r.cells[1].innerText, inc:r.cells[2].innerText,
+      c:+r.cells[3].innerText, i:+r.cells[4].innerText, e:+r.cells[5].innerText, sg:+r.cells[6].innerText,
+      estado:r.cells[8].innerHTML
+    }));
+    rows.forEach(r=>r.s = (r.c*0.40 + r.i*0.30 + r.e*0.20 + r.sg*0.10));
+    rows.sort((a,b)=>b.s-a.s);
+    tbody.innerHTML = rows.map((r,idx)=>`<tr><td>${idx+1}</td><td>${r.activo}</td><td>${r.inc}</td><td>${r.c}</td><td>${r.i}</td><td>${r.e}</td><td>${r.sg}</td><td class="score">${r.s.toFixed(2)}</td><td>${r.estado}</td></tr>`).join('');
+  }
+  function markDone(){
+    document.getElementById('otState').innerHTML = '<span class="badge b-ok">Cerrada</span>';
+    document.getElementById('otVerif').innerHTML = '<span class="badge b-ok">Verificada OK</span>';
+    document.getElementById('otClose').textContent = '2026-12-09 11:45';
+    document.getElementById('otMsg').textContent = 'OT cerrada con verificación funcional registrada.';
+  }
+  const auditData = {
+    'FACS-LAB101-P02-PC': [
+      ['2026-11-10 08:00','Alta de activo','Activo registrado con código FACS-LAB101-P02-PC (PC Dell OptiPlex).','Admin'],
+      ['2026-11-10 08:05','Ubicación','Asignado a Lab 101 / Puesto 02.','Admin'],
+      ['2026-12-09 09:30','Incidencia INC-021','Reporte: "No enciende". Estado: Abierta.','Docente guardia'],
+      ['2026-12-09 09:50','Confirmación','Falla confirmada por técnico. Pasa a priorización.','Técnico'],
+      ['2026-12-09 10:00','Priorización','S(i)=4.50 (C=5,I=5,E=4,Sg=2). Prioridad #1.','Sistema/AHP'],
+      ['2026-12-09 10:15','OT-088 creada','Intervención correctiva asignada.','Admin'],
+      ['2026-12-09 11:20','Intervención','Reemplazo de fuente 500W.','Técnico'],
+      ['2026-12-09 11:45','Verificación y cierre','Verificación funcional OK. OT cerrada.','Técnico']
+    ],
+    'FACS-LAB103-P06-MOU': [
+      ['2026-11-12 09:00','Alta de activo','Activo registrado FACS-LAB103-P06-MOU (Mouse Lenovo).','Admin'],
+      ['2026-11-12 09:05','Ubicación','Asignado a Lab 103 / Puesto 06.','Admin'],
+      ['2026-12-08 15:10','Incidencia INC-018','Click intermitente. Estado: Confirmada.','Técnico'],
+      ['2026-12-08 15:20','Priorización','S(i)=1.50. Prioridad #4 (en cola).','Sistema/AHP']
+    ]
+  };
+  function renderAudit(code){
+    const c = (code || document.getElementById('auditCode').value).trim().toUpperCase();
+    document.getElementById('auditCode').value = c;
+    const ev = auditData[c];
+    if(!ev){ document.getElementById('auditResult').innerHTML = '<p class="muted">Sin registros para ese código (prueba con FACS-LAB101-P02-PC).</p>'; return; }
+    const items = ev.map(e=>`<li><div class="t">${e[0]} · ${e[3]}</div><div class="e">${e[1]}</div><div>${e[2]}</div></li>`).join('');
+    document.getElementById('auditResult').innerHTML = `<div class="help" style="margin-bottom:10px"><strong>Activo:</strong> ${c} · <strong>Eventos:</strong> ${ev.length} · cadena reconstruida (adelante/atrás).</div><ul class="timeline">${items}</ul>`;
+  }
+
+  // init
+  renderAudit('FACS-LAB101-P02-PC');
+</script>
+</body>
+</html>
