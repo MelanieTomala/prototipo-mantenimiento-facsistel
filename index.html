@@ -67,7 +67,7 @@
 <div class="app">
   <aside class="side">
     <div class="brand">FACSISTEL</div>
-    <div class="sub">Prototipo navegable · Plataforma de mantenimiento con trazabilidad y priorización (Labs 101–103)</div>
+    <div class="sub">Prototipo navegable (B4) · Plataforma web de mantenimiento con trazabilidad y priorización multicriterio<br/>Labs 101–103 · UPSE</div>
     <div class="nav" id="nav">
       <button class="active" data-screen="p1">P1. Mapa de puestos y activos<small>Alta y ubicación (RF-01/02/03)</small></button>
       <button data-screen="p2">P2. Incidencia<small>Reporte y confirmación (RF-04/05)</small></button>
@@ -178,7 +178,8 @@
         <div class="row" style="justify-content:space-between">
           <div>
             <h2>Cola priorizada de atención (AHP + suma ponderada)</h2>
-            <p class="muted">Criterios: C (criticidad), I (impacto académico), E (estado), Sg (seguridad). Pesos AHP (ejemplo): C=0.40, I=0.30, E=0.20, Sg=0.10. Puntaje: S(i)=Σ w<sub>j</sub>·x<sub>ij</sub>.</p>
+            <p class="muted">Fórmula: <strong>S(i)=Σ w<sub>j</sub>·x<sub>ij</sub></strong>. Pesos AHP (configuración aceptada, CR &le; 0.10). Escala de criterios: 1–5.</p>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><span style="background:#eef6ff;border:1px solid #d6e8ff;border-radius:999px;padding:6px 10px;font-size:12px;color:#1e4f86">C (Criticidad)=0.40</span><span style="background:#eef6ff;border:1px solid #d6e8ff;border-radius:999px;padding:6px 10px;font-size:12px;color:#1e4f86">I (Impacto académico)=0.30</span><span style="background:#eef6ff;border:1px solid #d6e8ff;border-radius:999px;padding:6px 10px;font-size:12px;color:#1e4f86">E (Estado/urgencia)=0.20</span><span style="background:#eef6ff;border:1px solid #d6e8ff;border-radius:999px;padding:6px 10px;font-size:12px;color:#1e4f86">Sg (Seguridad)=0.10</span><span style="background:#eef6ff;border:1px solid #d6e8ff;border-radius:999px;padding:6px 10px;font-size:12px;color:#1e4f86">CR=0.03 (válido)</span></div>
           </div>
           <button class="btn ghost" onclick="recalc()">Recalcular orden</button>
         </div>
@@ -255,7 +256,7 @@
           <div class="help" style="margin-top:14px"><strong>Quién la usa:</strong> administrador/auditor. <br/><strong>Tarea:</strong> reconstruir historial (forward/backward) ante observación. <br/><strong>Qué cambia vs AS-IS:</strong> la evidencia sale del sistema (trazable) en lugar de reconstruirse manualmente.</div>
         </div>
       </div>
-      <div class="footer-note">Prototipo navegable de demostración para la propuesta de titulación (FACSISTEL-UPSE). Datos ficticios coherentes con el alcance (Labs 101–103).</div>
+      <div class="footer-note">Prototipo navegable de demostración para la propuesta de titulación (FACSISTEL-UPSE). Datos ficticios coherentes con el alcance (Labs 101–103). Enlace público: https://prototype-umber-beta.vercel.app</div>
     </section>
 
   </main>
@@ -322,7 +323,7 @@
     const tr = document.createElement('tr');
     tr.innerHTML = `<td>${id}</td><td>${asset.replace('FACS-','')}</td><td>${sym}</td><td><span class="badge b-warn">Pendiente</span></td><td><button class="btn" onclick="confirmInc(this)">Confirmar</button></td>`;
     tbody.prepend(tr);
-    document.getElementById('incMsg').textContent = 'Incidencia registrada y vinculada al activo.';
+    document.getElementById('incMsg').innerHTML = '<span style="color:#167a4d;font-weight:700">Incidencia registrada y vinculada al activo.</span>';
   }
   function confirmInc(btn){
     const row = btn.closest('tr');
@@ -344,7 +345,7 @@
     document.getElementById('otState').innerHTML = '<span class="badge b-ok">Cerrada</span>';
     document.getElementById('otVerif').innerHTML = '<span class="badge b-ok">Verificada OK</span>';
     document.getElementById('otClose').textContent = '2026-12-09 11:45';
-    document.getElementById('otMsg').textContent = 'OT cerrada con verificación funcional registrada.';
+    document.getElementById('otMsg').innerHTML = '<span style="color:#167a4d;font-weight:700">OT cerrada con verificación funcional registrada.</span>';
   }
   const auditData = {
     'FACS-LAB101-P02-PC': [
